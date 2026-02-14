@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# autonote — agentic note-taking for structured ideation
+# Main entry point. Routes commands to src/cmd_*.sh scripts.
+
+# Resolve the directory where this script lives (follows symlinks)
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || echo "${BASH_SOURCE[0]}")")" && pwd)"
+
+# Source shared helpers and command scripts
+source "$SCRIPT_DIR/src/common.sh"
+source "$SCRIPT_DIR/src/cmd_help.sh"
+source "$SCRIPT_DIR/src/cmd_version.sh"
+source "$SCRIPT_DIR/src/cmd_init.sh"
+source "$SCRIPT_DIR/src/cmd_new.sh"
+source "$SCRIPT_DIR/src/cmd_list.sh"
+source "$SCRIPT_DIR/src/cmd_complete.sh"
+source "$SCRIPT_DIR/src/cmd_doctor.sh"
+
+# --- Main ---
+
+if [[ $# -eq 0 ]]; then
+  cmd_help
+  exit 0
+fi
+
+command="$1"
+shift
+
+case "$command" in
+  init)           cmd_init "$@" ;;
+  new)            cmd_new "$@" ;;
+  list)           cmd_list "$@" ;;
+  complete)       cmd_complete "$@" ;;
+  doctor)         cmd_doctor "$@" ;;
+  help|--help|-h) cmd_help "$@" ;;
+  version|--version|-v) cmd_version "$@" ;;
+  *)              die "unknown command: $command. Run 'autonote --help' for usage." ;;
+esac
